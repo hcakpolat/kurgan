@@ -41,10 +41,13 @@ Oyun başlarken sol işaret parmağınla çıkıntılı tuşa basmanı ister. D�
 - **v0.4** (17 Ekim): Sınav Kapısı, sınav metinlerinden kelime odaları
 - **v0.4.1–0.4.2** (20 Ekim): küçük ekran desteği, net grafiği, Hata Mezarlığı
 - **v0.5–0.5.1** (20 Ekim): Günlük Sefer, Kara Alp'in kılıcı
+- **v0.5.2** (10 Kasım): hata düzeltmeleri
+- **v0.6–0.6.1** (14 Kasım): Dev Ocağı I (ı r), iki yeni mekanik, Hasan Alp'e hareket, canlanan sahneler
+- **v0.7** (14 Kasım): ana ekran artık kurganın piksel haritası
 
 ## Sırada ne var
 
-- **Dev Ocağı:** üst sıra, Tepegöz ile yüzleşme
+- **Dev Ocağı (üst kat):** üst sıranın kalanı, Tepegöz ile yüzleşme
 - **Yılan Sarayı:** alt sıra, Şahmeran
 - **Tamağ:** bütün harfler, Erlik Han ve kılıcın tamamlanması
 - **Hayalet Alp:** kendi eski rekorunla yarış
@@ -57,4 +60,4 @@ Bir şey bozuksa ya da aklına bir fikir geldiyse [buradan yaz](https://github.c
 
 İlerlemen yalnız kendi tarayıcında saklanır. Başka bir bilgisayarda ya da tarayıcıda baştan başlarsın. Oyunun içinden JSON yedeği alabilirsin.
 
-Sürüm: v0.5.1
+Sürüm: v0.7
