@@ -12,8 +12,8 @@ F klavye çalışmak ve bunu eğlenceli hale getirmek için bu oyunu **Claude** 
 
 Hasan Alp, atası Kara Alp'in kılıcını aramak için kurganlara iner. Yaratıkları doğru harfleri yazarak yenersin. Her oda birkaç yeni tuş öğretir. Geçmek için en az %95 doğruluk gerekir, hız sonra gelir.
 
-- **Zindanlar:** Kurgan Kapısı → Taş Koridorlar → Zemheri Mağarası → Karakoncolos'un İni
-- **Alkış:** odaya girmeden Ülgen'in Işığı, Börü Ruhu ya da Umay'ın Koruması'nı seç
+- **Zindanlar:** Kurgan Kapısı → Taş Koridorlar → Zemheri Mağarası → Karakoncolos'un İni → Dev Ocağı → Tepegöz'ün Ocağı
+- **Alkış:** Ülgen'in Işığı, Börü Ruhu ya da Umay'ın Koruması; ilk odada seçersin, sonra hazırlık ekranında `1 2 3` ile değiştirirsin
 - **Günlük Sefer:** zayıf tuşların ve yanlış yazdığın kelimelerle her gün 5 dakika
 - **Sınav Kapısı:** 2025 zabıt kâtibi uygulamalı sınavının 30 metniyle 3 dakikalık deneme
 - **Hata Mezarlığı:** yanlış yazdığın kelimeler, 3 farklı gün temiz yazınca gömülür
@@ -44,10 +44,11 @@ Oyun başlarken sol işaret parmağınla çıkıntılı tuşa basmanı ister. D�
 - **v0.5.2** (10 Kasım): hata düzeltmeleri
 - **v0.6–0.6.1** (14 Kasım): Dev Ocağı I (ı r), iki yeni mekanik, Hasan Alp'e hareket, canlanan sahneler
 - **v0.7** (14 Kasım): ana ekran artık kurganın piksel haritası
+- **v0.8** (21 Kasım): Dev Ocağı II-IV, Tepegöz'ün Ocağı ve şiş mekaniği, kılıcın 4. parçası
+- **v0.8.1** (7 Aralık): kademeli tuş ustalığı, sınavda Q düzeni uyarısı, iki eşikli günlük hedef (5 / 30 dk), duraklatma ve süre düzeltmeleri
 
 ## Sırada ne var
 
-- **Dev Ocağı (üst kat):** üst sıranın kalanı, Tepegöz ile yüzleşme
 - **Yılan Sarayı:** alt sıra, Şahmeran
 - **Tamağ:** bütün harfler, Erlik Han ve kılıcın tamamlanması
 - **Hayalet Alp:** kendi eski rekorunla yarış
@@ -60,4 +61,4 @@ Bir şey bozuksa ya da aklına bir fikir geldiyse [buradan yaz](https://github.c
 
 İlerlemen yalnız kendi tarayıcında saklanır. Başka bir bilgisayarda ya da tarayıcıda baştan başlarsın. Oyunun içinden JSON yedeği alabilirsin.
 
-Sürüm: v0.7
+Sürüm: v0.8.1
