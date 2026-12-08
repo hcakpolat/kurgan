@@ -47,6 +47,7 @@ Oyun başlarken sol işaret parmağınla çıkıntılı tuşa basmanı ister. D�
 - **v0.8** (21 Kasım): Dev Ocağı II-IV, Tepegöz'ün Ocağı ve şiş mekaniği, kılıcın 4. parçası
 - **v0.8.1** (7 Aralık): kademeli tuş ustalığı, sınavda Q düzeni uyarısı, iki eşikli günlük hedef (5 / 30 dk), duraklatma ve süre düzeltmeleri
 - **v0.8.2** (7 Aralık): kelime odalarında kelime şeridi: yazdığın kelime bütün, sıradaki iki kelime önden okunur; söner yaratıklar bütün kelimeyi söndürür
+- **v0.8.5** (8 Aralık): kurgan kat kat iner (Kat 0-5, haritada kat etiketleri), Dev Ocağı Karakoncolos'tan sonra açılır; zindana inerken ve zindan bitince kısa geçiş sahnesi (bir tuşla geçilir, başlıktaki "Geçiş" ile kapanır); sonuç ekranında sıradaki oda
 
 ## Sırada ne var
 
@@ -62,4 +63,4 @@ Bir şey bozuksa ya da aklına bir fikir geldiyse [buradan yaz](https://github.c
 
 İlerlemen yalnız kendi tarayıcında saklanır. Başka bir bilgisayarda ya da tarayıcıda baştan başlarsın. Oyunun içinden JSON yedeği alabilirsin.
 
-Sürüm: v0.8.2
+Sürüm: v0.8.5

@@ -73,11 +73,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
 
 /* --- Harita menüsü --- */
-.map{position:relative;border:4px solid #1a1420;box-shadow:0 0 0 2px #3a2f44;container-type:inline-size;background:#000;width:min(100%,calc((100vh - 305px)*320/176));min-width:min(100%,520px);margin:10px auto 0}
+.map{position:relative;border:4px solid #1a1420;box-shadow:0 0 0 2px #3a2f44;container-type:inline-size;background:#000;width:min(100%,calc((100vh - 305px)*320/198));min-width:min(100%,520px);margin:10px auto 0}
 .map canvas{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
 .lab{position:absolute;transform:translate(-50%,0);white-space:nowrap;font-size:clamp(8px,1.12cqw,11px);color:#b9ad98;text-shadow:1px 1px 0 #000,0 0 4px #000;pointer-events:none;letter-spacing:.02em}
 .lab.sel{color:var(--gold2);font-weight:700}
 .lab.lock{color:#6b6272}
+.lab.kat{transform:none;color:#a89a84;font-size:clamp(10px,1.2cqw,12px);font-weight:600}
 .lab.sky{color:#e6d9bc;font-weight:600}
 .lab small{color:var(--dim);font-weight:400}
 .mbar{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 16px;margin-top:8px}
@@ -87,6 +88,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .mbar .chip b{font-size:17px}
 .mbar .chip span{font-size:10px;line-height:1.1}
 .mbar .chip b{line-height:1.15}
+.mbar .chips.sik{max-width:none;flex-wrap:nowrap;gap:3px;align-items:center}
+.mbar .chips.sik .chip{min-width:0;padding:2px 2px}
+.mbar .chips.sik .chip b{font-size:15px}
+.mbar .chips.sik .chip span{font-size:9px}
+.chip-lej{flex:none;margin-left:6px;font-size:11px;color:var(--dim);white-space:nowrap}
 .mside{text-align:right;min-width:210px}
 .mside .today{margin-top:10px;text-align:left}
 .mrow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
@@ -211,6 +217,18 @@ body.playing #app{padding-bottom:10px}
 .overlay{position:fixed;inset:0;background:#0a080dcc;display:none;align-items:center;justify-content:center;z-index:20}
 .overlay.on{display:flex}
 .overlay .card{text-align:center;max-width:420px}
+/* Zindan giriş/çıkış geçişi: oyun içi piksel sahne + daktilo yazı. Bir tuşla geçilir, başlıktan kapatılır. */
+#gecis{position:fixed;inset:0;z-index:30;background:#050308;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;opacity:0;transition:opacity .35s}
+#gecis.on{display:flex}
+#gecis.gorun{opacity:1}
+#gecis canvas{width:min(92vw,calc((100vh - 190px)*240/112),760px);image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid #1a1420;box-shadow:0 0 0 2px #3a2f44}
+#gecis .gk{color:var(--dim);font-size:13px;letter-spacing:.18em;text-transform:uppercase;min-height:1.2em}
+#gecis .gb{color:var(--gold2);font-size:clamp(20px,3.2vw,32px);font-weight:700;letter-spacing:.06em;min-height:1.3em;text-align:center}
+#gecis .ga{color:#d8ccb4;font-size:clamp(13px,1.5vw,16px);min-height:1.3em;text-align:center;max-width:760px}
+#gecis .gb i,#gecis .ga i{font-style:normal;animation:gimlec .7s steps(1) infinite}
+@keyframes gimlec{50%{opacity:0}}
+#gecis .gs canvas{width:192px;border:0;box-shadow:none}
+#gecis .gg{position:absolute;bottom:14px;right:18px;color:#6b6272;font-size:12px}
 #toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:30;align-items:center}
 .toast{background:#2a2231;border:1px solid var(--gold);color:var(--bone);padding:9px 16px;border-radius:10px;font-size:14px;box-shadow:0 6px 24px #000a;animation:tin .25s}
 .toast.warn{border-color:#ff8b70;color:#ffd6cc}
@@ -255,13 +273,13 @@ body.playing #app{padding-bottom:10px}
 <body>
 <div id="app">
   <header>
-    <div class="logo">KURGAN<small>F klavye zindanı · v0.8.2</small></div>
-    <div class="hdr-r"><span id="hdr-today"></span><button class="btn sm" id="btn-sound"></button></div>
+    <div class="logo">KURGAN<small>F klavye zindanı · v0.8.5</small></div>
+    <div class="hdr-r"><span id="hdr-today"></span><button class="btn sm" id="btn-gecis"></button><button class="btn sm" id="btn-sound"></button></div>
   </header>
 
   <!-- Ana ekran -->
   <section class="scr on" id="scr-home">
-    <div class="map" id="map"><canvas id="mapcv" width="320" height="176"></canvas></div>
+    <div class="map" id="map"><canvas id="mapcv" width="320" height="198"></canvas></div>
     <div class="mbar">
       <div>
         <h2 id="sel-title"></h2>
@@ -440,6 +458,7 @@ body.playing #app{padding-bottom:10px}
     <div class="act"><button class="btn main" id="btn-resume">Devam · Esc</button><button class="btn" id="btn-quit">Odayı bırak</button></div>
   </div>
 </div>
+<div id="gecis"><div class="gk"></div><canvas width="240" height="112"></canvas><div class="gb"></div><div class="gs"></div><div class="ga"></div><div class="gg">Geç: herhangi bir tuş · tıkla</div></div>
 <div id="toasts"></div>
 
 <script src="sinav-verisi.js"></script>
@@ -797,7 +816,7 @@ const PX = (()=>{
     p(14,11,2,5,S3); p(34,11,2,5,S3);
     for(let x=18;x<32;x+=2) p(x,20,2,2+((x>>1)%2)*2,'#2a1c16');
   }); }
-  /* --- Dev Ocağı üst kat: Tepegöz ve ocak yaratıklarının renk çeşitleri --- */
+  /* --- Dev Ocağı (Kat 3): Tepegöz ve ocak yaratıklarının renk çeşitleri --- */
   // Tepegöz (Çoban Dev): kel baş, alında tek göz, koyun postu, ağaç kütüğü topuz, perinin yüzüğü. blind: şiş saplanmış göz.
   function tepegoz(f, blind){ return spr(64,64,(p,ell,poly,line)=>{
     const R=rng(311), S1='#d2a57c', S2='#a97c58', S3='#6f4e38', W1='#e6dfcc', W2='#bdb39b', W3='#8c826b', WD1='#7a5634', WD2='#4f3420', K='#1a0f0c';
@@ -1336,6 +1355,10 @@ const PX = (()=>{
 
   return {
     kek,
+    // Geçiş için: odanın piksel arka planı ve Alp kareleri (savaş sahnesiyle aynı çizim)
+    sahne(key){ const sc=SCENES[key]; if(!bgCache[key]) bgCache[key]=sc.build();
+      if(sc.alp==='yelek' && !ALPS.yelek) ALPS.yelek=alpSet(PY,true);
+      return {bg:bgCache[key], alp:ALPS[sc.alp], floor:FLOOR, alpX:ALP_X, tint:sc.tint}; },
     start(){ if(V.running) return; V.running=true; V.last=performance.now(); requestAnimationFrame(frame); },
     stop(){ V.running=false; },
     setScene(key){
@@ -1468,16 +1491,16 @@ const ROOMS = [
    ]},
   {id:'zemheri3', ad:"Karakoncolos'un İni", alt:'Temel sıra tekrarı · boss', keys:HOME11, scene:'zemheri', mode:'kelime', piece:3, words:ZEMHERI_WORDS, vocab:true, riddles:RIDDLES, needs:'zemheri2', next:'devocagi1', combo:'Temiz üçlü!',
    intro:'Karakoncolos zemheride yolcuları durdurur, onlara bilmece sorar. Cevabı yazana yol verir. Temel sıranın bütün tuşları burada sınanır.',
-   outro:"Karakoncolos güldü, ateşin başından kalktı: 'Bilmeceyi bilen geçer.' Mağaranın dibinden yukarı, Dev Ocağı'na çıkan bir yol var; yukarıdan körük sesi geliyor.",
+   outro:"Karakoncolos güldü, ateşin başından kalktı: 'Bilmeceyi bilen geçer.' Mağaranın dibinden aşağı, Dev Ocağı'na inen bir yol var; aşağıdan körük sesi geliyor.",
    monsters:[
     {ad:'Zemheri Yarasası', hp:24, sp:'bat2I',        lore:'Ayazda doğar; harfleri buz gibi söndürür.', mech:'soner'},
     {ad:'Karakoncolos',     hp:44, sp:'karakoncolos', lore:'Zemheride ortaya çıkan kıllı yaratık. Soru sorar; cevabı bilene dokunmaz.', mech:'bilmece'},
    ]},
   // late: Günlük Sefer bu odanın tuşlarını ancak oda bir kez oynandıktan sonra alır.
-  {id:'devocagi1', ad:'Dev Ocağı I', alt:'Üst sıranın ilk iki tuşu', keys:['ı','r','a','k'], scene:'ocak', mode:'harf', needs:'koridor2', next:'devocagi2', late:true,
+  {id:'devocagi1', ad:'Dev Ocağı I', alt:'Üst sıranın ilk iki tuşu', keys:['ı','r','a','k'], scene:'ocak', mode:'harf', needs:'zemheri3', next:'devocagi2', late:true,
    reach:{'ı':'a','r':'k'}, alpLore:'Uzan, vur, yerine dön.',
    intro:"Taşların arasından sıcak bir nefes geliyor: Tepegöz'ün demir dövdüğü ocak. Burada işaret parmakların ilk kez yukarı uzanır. ı için a'dan, r için k'dan bir üst sıraya çık, vur, yerine dön.",
-   outro:"Körük sustu, ocak kısıldı. Yukarıdaki mazgaldan tek bir göz seni izliyordu; kapandı. Ocağın arkasından yukarı bir geçit açıldı.",
+   outro:"Körük sustu, ocak kısıldı. Yerdeki mazgaldan tek bir göz seni izliyordu; kapandı. Ocağın arkasından aşağı bir geçit açıldı.",
    monsters:[
     {ad:'Kıvılcım Cini', hp:14, sp:'kivilcim',    lore:'Ocaktan sıçramış bir kıvılcım. Konduğu yeri yakar.'},
     {ad:'Semender',      hp:16, sp:'semender',    lore:'Ateşte yaşar, korda uyur. Sırtındaki benekler ikişer ikişer yanar.', mech:'ikili'},
@@ -1487,7 +1510,7 @@ const ROOMS = [
   {id:'devocagi2', ad:'Dev Ocağı II', alt:'Yeni tuşlar: o d n', keys:['o','d','n','ı','r','a','k','m'], scene:'ocak', mode:'harf', needs:'devocagi1', next:'devocagi3', late:true,
    reach:{'o':'a','d':'k','n':'m'}, alpLore:'Uzan, vur, yerine dön.',
    intro:"Körük yine soluyor. o için a'dan sağ üste, d için k'dan sol üste, n için m'den yukarı uzan. İşaret parmakların artık iki tuşa da yetişiyor; orta parmağın ilk kez yukarı çıkıyor.",
-   outro:"Kor çanağı söndü. Ocağın arkasında dar bir merdiven yukarı çıkıyor; basamaklar dev ayağı kadar büyük.",
+   outro:"Kor çanağı söndü. Ocağın arkasında dar bir merdiven aşağı iniyor; basamaklar dev ayağı kadar büyük.",
    monsters:[
     {ad:'Kıvılcım Cini', hp:14, sp:'kivilcim', lore:'Ocaktan sıçramış bir kıvılcım. Konduğu yeri yakar.'},
     {ad:'Kor Semender',  hp:16, sp:'korsem',   lore:'Közün içinde uyur, kızıl kızıl parlar. Benekleri ikişer yanar.', mech:'ikili'},
@@ -1496,24 +1519,24 @@ const ROOMS = [
    ]},
   {id:'devocagi3', ad:'Dev Ocağı III', alt:'Yeni tuşlar: f g ğ h p', keys:['f','g','ğ','h','p','u','i','e','l','y'], scene:'ocak', mode:'harf', needs:'devocagi2', next:'devocagi4', late:true,
    reach:{'f':'u','g':'i','ğ':'e','h':'l','p':'y'}, alpLore:'Her parmak kendi tuşuna uzanır.',
-   intro:"Merdivenin başında dev aletlerinin durduğu kat. Burada her parmak bir üst sıraya çıkar: f için u'dan, g için i'den, ğ için e'den, h için l'den, p için y'den. Serçe ve yüzük parmakların da işe karışıyor.",
-   outro:"Aletler sustu. Yukarıdan ağır bir nefes ve koyun melemesi geliyor. Tepegöz yakında.",
+   intro:"Merdivenin dibinde dev aletlerinin durduğu kat. Burada her parmak bir üst sıraya çıkar: f için u'dan, g için i'den, ğ için e'den, h için l'den, p için y'den. Serçe ve yüzük parmakların da işe karışıyor.",
+   outro:"Aletler sustu. Aşağıdan ağır bir nefes ve koyun melemesi geliyor. Tepegöz yakında.",
    monsters:[
     {ad:'Ak Kor Cini',   hp:16, sp:'akkor',       lore:'Öyle kızgın yanar ki alevi ağarmış. Harfleri bir görünüp yakar, söndürür.', mech:'soner'},
     {ad:'Semender',      hp:16, sp:'semender',    lore:'Ateşte yaşar, korda uyur. Sırtındaki benekler ikişer ikişer yanar.', mech:'ikili'},
     {ad:'Demirkıynak',   hp:25, sp:'demirkiynak', lore:'Dağların demir pençeli yaratığı. Pençesini bu ocakta biletir.', mech:'uzan'},
     {ad:'Körükçü Dev',   hp:34, sp:'korukcu',     lore:"Tepegöz'ün körükçüsü. Demiri tavında döver; sen de öyle yap.", mech:'tav', tav:6},
    ]},
-  {id:'devocagi4', ad:'Dev Ocağı IV', alt:'Üst sıra kelimeleri', keys:HOME11.concat(['ı','o','r','n','d','h','g','ğ','f','p']), must:['ı','o','r','n','d','h','g','ğ','f','p'], scene:'ocak', mode:'kelime', words:['demir','kor','od','ateş','dağ','dede','korkut','alp','yurt','han','yol','kurt','tamga','ordu','toprak','parmak','peri','ok','dağlar','kardeş','orman','dünya','kadın'], vocab:true, needs:['devocagi3','zemheri1'], next:'tepegoz', late:true, combo:'Temiz üçlü!',
+  {id:'devocagi4', ad:'Dev Ocağı IV', alt:'Üst sıra kelimeleri', keys:HOME11.concat(['ı','o','r','n','d','h','g','ğ','f','p']), must:['ı','o','r','n','d','h','g','ğ','f','p'], scene:'ocak', mode:'kelime', words:['demir','kor','od','ateş','dağ','dede','korkut','alp','yurt','han','yol','kurt','tamga','ordu','toprak','parmak','peri','ok','dağlar','kardeş','orman','dünya','kadın'], vocab:true, needs:'devocagi3', next:'tepegoz', late:true, combo:'Temiz üçlü!',
    intro:"Ocağın duvarlarına kızgın demirle kelimeler dağlanmış. Her kelimede en az bir üst sıra harfi var. Yaz, boşluğa bas; demir soğur.",
-   outro:"Son kelime de soğudu. Yukarıdaki kapının ardından tek bir gözün ışığı sızıyor.",
+   outro:"Son kelime de soğudu. Aşağıdaki kapının ardından tek bir gözün ışığı sızıyor.",
    monsters:[
     {ad:'Kıvılcım Cini', hp:22, sp:'kivilcim', lore:'Ocaktan sıçramış bir kıvılcım. Konduğu yeri yakar.'},
     {ad:'Ak Kor Cini',   hp:22, sp:'akkor',    lore:'Öyle kızgın yanar ki alevi ağarmış. Harfleri bir görünüp yakar, söndürür.', mech:'soner'},
     {ad:'Paslı Kıynak',  hp:28, sp:'pasli',    lore:'Demirkıynağın yaşlısı. Paslı pulları zırh gibi.', mech:'zirh', zirh:6},
    ]},
   {id:'tepegoz', ad:"Tepegöz'ün Ocağı", alt:'Üst sıra tekrarı · boss', keys:HOME11.concat(['ı','o','r','n','d','h','g','ğ','f','p']), must:['ı','o','r','n','d','h','g','ğ','f','p'], scene:'ocak', mode:'kelime', piece:4, words:['demir','kor','od','ateş','dağ','dede','korkut','alp','yurt','han','yol','kurt','tamga','ordu','toprak','parmak','peri','ok','dağlar','kardeş','orman','dünya','kadın'], vocab:true, needs:'devocagi4', late:true, combo:'Temiz üçlü!',
-   intro:"Ocağın en üst katında Tepegöz oturuyor. Derisine kılıç işlemez; tek zayıf yeri alnındaki gözü. Basat ne yaptıysa sen de onu yap: şişi ateşte kızdır, gözüne sapla, sonra vur. Üst sıranın bütün tuşları burada sınanır.",
+   intro:"Ocağın en dibinde Tepegöz oturuyor. Derisine kılıç işlemez; tek zayıf yeri alnındaki gözü. Basat ne yaptıysa sen de onu yap: şişi ateşte kızdır, gözüne sapla, sonra vur. Üst sıranın bütün tuşları burada sınanır.",
    outro:"Tepegöz yere çöktü. Basat gibi, devin kendi ocağında işini bitirdin. Ocağın altından serin bir rüzgâr esiyor: aşağıda, toprağın derinlerinde yılanların sarayı var.",
    monsters:[
     {ad:'Çekiççi Dev', hp:26, sp:'cekicci', lore:"Tepegöz'ün çekiççisi. Efendisinin kapısını bekler.", mech:'tav', tav:6},
@@ -1554,10 +1577,10 @@ const BLESS_KEYS = ['ulgen','boru','umay'];
 
 /* ================= Kayıt ================= */
 const SKEY = 'kurgan.v1';
-function fresh(){ return {v:1, keys:{}, rooms:{}, log:[], items:{}, exams:[], graves:{}, bi:{}, sefer:{days:[]}, prefs:{sound:true, bless:'umay'}}; }
+function fresh(){ return {v:1, keys:{}, rooms:{}, log:[], items:{}, exams:[], graves:{}, bi:{}, sefer:{days:[]}, prefs:{sound:true, bless:'umay', gecis:true}}; }
 function fix(o){ o.keys=o.keys||{}; o.rooms=o.rooms||{}; o.log=Array.isArray(o.log)?o.log:[]; o.items=o.items||{}; o.exams=Array.isArray(o.exams)?o.exams:[]; o.graves=o.graves&&typeof o.graves==='object'?o.graves:{};
   o.bi=o.bi&&typeof o.bi==='object'?o.bi:{}; o.sefer=o.sefer||{}; o.sefer.days=Array.isArray(o.sefer.days)?o.sefer.days:[];
-  o.prefs=Object.assign({sound:true, bless:'umay'},o.prefs||{});
+  o.prefs=Object.assign({sound:true, bless:'umay', gecis:true},o.prefs||{});
   PIECES.forEach((pc,i)=>{ if(pc.room && o.rooms[pc.room] && o.rooms[pc.room].passed && !o.items[pieceKey(i+1)]) o.items[pieceKey(i+1)]=today(); });   // önceden geçilmiş odalar
   return o; }
 let storageOk = true;
@@ -1674,7 +1697,7 @@ function floatText(text, cls, side){
   f.style.left=(r*100 + (Math.random()*6-3))+'%'; f.style.top='30%';
   a.appendChild(f); setTimeout(()=>f.remove(), 1000);
 }
-function soundLabel(){ $('#btn-sound').textContent = store.prefs.sound ? 'Ses: açık' : 'Ses: kapalı'; }
+function soundLabel(){ $('#btn-sound').textContent = store.prefs.sound ? 'Ses: açık' : 'Ses: kapalı'; $('#btn-gecis').textContent = store.prefs.gecis ? 'Geçiş: açık' : 'Geçiş: kapalı'; }
 function kekCanvas(){ const c=PX.kek(); return c; }
 // Yandan kılıç, 64×14 piksel. Eksik parça silik kesik çizgiyle görünür; yeni gelen parça parlar.
 const SWORD_SEG = [[0,13],[14,17],[18,33],[34,49],[50,63]];
@@ -1863,9 +1886,14 @@ function renderBars(){ /* can barları piksel sahnede çiziliyor */ }
 
 function goHome(){ G.phase='home'; PX.stop(); clearHints(); $('#kbwrap').classList.remove('dark'); renderHome(); show('scr-home'); }
 // Alkış ekranı yalnız ilk seferde araya girer; sonra seçim hazırlık ekranında 1-2-3 ile değişir, 0 kartları açar.
+// Zindan = aynı sahneyi paylaşan odalar (Kapı, Taş Koridor, Zemheri, Dev Ocağı + Tepegöz, Depo).
+// Geçiş her odada değil, yalnız zindan sınırında oynar: ilk odaya inerken ve son oda ilk kez geçilince.
+const zindanBasi = r => !r.needs || needsOf(r).every(n=>ROOM_BY[n].scene!==r.scene);
+const zindanSonu = r => !r.next || ROOM_BY[r.next].scene!==r.scene;
 function toBless(room){
   if(room) selRoom=room;
-  if(store.prefs.blessSeen) toReady(); else openBless();
+  const devam=()=>{ if(store.prefs.blessSeen) toReady(); else openBless(); };
+  if(selRoom && !selRoom.sefer && zindanBasi(selRoom)) GECIS.oyna('giris', selRoom, devam); else devam();
 }
 function openBless(){ G.phase='bless'; renderBless(); show('scr-bless'); }
 function chooseBless(k){ store.prefs.bless=k; store.prefs.blessSeen=true; save(); toReady(); }
@@ -2074,7 +2102,9 @@ function finish(){
   const showNext = ok && next && unlocked(next);
   $('#btn-next').style.display = showNext ? '' : 'none';
   G.nextRoom = showNext ? next : null;
-  show('scr-result');
+  if(showNext && !room.sefer){ const k0=MAP.kat(room.id), k1=MAP.kat(next.id);
+    $('#res-sub').innerHTML += ' · Sıradaki: <b>'+next.ad+'</b>'+(k1>k0?' · ▼ Kat '+k1:''); }
+  if(firstPass && !room.sefer && zindanSonu(room)) GECIS.oyna('cikis', room, ()=>show('scr-result'), next, pieceNew); else show('scr-result');
 }
 function pause(){
   if(G.phase!=='play' || G.paused) return;
@@ -2158,21 +2188,26 @@ window.addEventListener('beforeunload', ()=>{ if(G.phase==='play') logSession(fa
 /* ================= Harita (ana ekran) ================= */
 // Kurganın yandan kesiti: odalar kat kat. Geçilen bayraklı, sırası gelmeyen kilitli, ileridekilerde boss'un gözü.
 const MAP=(()=>{
-  const cv=document.getElementById('mapcv'), ctx=cv.getContext('2d'), W=320, H=176, GY=34; ctx.imageSmoothingEnabled=false;
+  const cv=document.getElementById('mapcv'), ctx=cv.getContext('2d'), W=320, H=198, GY=34; ctx.imageSmoothingEnabled=false;
   function rng(seed){ return ()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }; }
   const hsh=(a,b)=>{ let n=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0; n=Math.imul(n^(n>>>13),1274126177); return ((n^(n>>>16))>>>0)/4294967296; };
+  // Kat 0 yüzeyin hemen altı, Kat 5 en dip. Oda yüksekliği 17, katlar 27 piksel arayla (aradaki 10 piksel oda adına); solda kat etiketleri.
+  const KAT=[40,67,94,121,148,175];
   const GEO={
-    kapi:{x:42,y:44,w:38,h:20,th:'tas'}, depo:{x:92,y:44,w:32,h:20,th:'depo'},
-    koridor1:{x:42,y:74,w:38,h:20,th:'kor'}, koridor2:{x:88,y:74,w:38,h:20,th:'kor'}, koridor3:{x:134,y:74,w:38,h:20,th:'kor'},
-    devocagi1:{x:226,y:74,w:42,h:20,th:'ocak'}, devocagi2:{x:272,y:74,w:42,h:20,th:'ocak'},
-    devocagi3:{x:272,y:44,w:42,h:20,th:'ocak'}, devocagi4:{x:226,y:44,w:42,h:20,th:'ocak'}, tepegoz:{x:172,y:44,w:46,h:20,th:'ocak',boss:1,kisa:'Tepegöz'},
-    zemheri1:{x:134,y:104,w:38,h:20,th:'buz',kisa:'Zemheri I'}, zemheri2:{x:180,y:104,w:38,h:20,th:'buz',kisa:'Zemheri II'}, zemheri3:{x:226,y:104,w:42,h:20,th:'buz',boss:1},
+    kapi:{x:30,y:KAT[0],w:44,h:17,th:'tas'}, depo:{x:82,y:KAT[0],w:36,h:17,th:'depo'},
+    koridor1:{x:30,y:KAT[1],w:44,h:17,th:'kor'}, koridor2:{x:82,y:KAT[1],w:44,h:17,th:'kor'}, koridor3:{x:134,y:KAT[1],w:44,h:17,th:'kor'},
+    zemheri1:{x:134,y:KAT[2],w:44,h:17,th:'buz',kisa:'Zemheri I'}, zemheri2:{x:186,y:KAT[2],w:44,h:17,th:'buz',kisa:'Zemheri II'}, zemheri3:{x:238,y:KAT[2],w:44,h:17,th:'buz',boss:1},
+    devocagi1:{x:238,y:KAT[3],w:44,h:17,th:'ocak'}, devocagi2:{x:186,y:KAT[3],w:44,h:17,th:'ocak'}, devocagi3:{x:134,y:KAT[3],w:44,h:17,th:'ocak'},
+    devocagi4:{x:82,y:KAT[3],w:44,h:17,th:'ocak'}, tepegoz:{x:30,y:KAT[3],w:44,h:17,th:'ocak',boss:1,kisa:'Tepegöz'},
   };
   const FUT=[
-    {id:'yilan',ad:'Yılan Sarayı',alt:'Şahmeran',x:150,y:134,w:92,h:17,th:'fut',st:'fut',eye:2},
-    {id:'tamag',ad:'Tamağ',alt:'Erlik Han',x:96,y:157,w:150,h:16,th:'fut',st:'fut',eye:3},
+    {id:'yilan',ad:'Yılan Sarayı',alt:'Şahmeran',x:30,y:KAT[4],w:148,h:17,th:'fut',st:'fut',eye:2},
+    {id:'tamag',ad:'Tamağ',alt:'Erlik Han',x:30,y:KAT[5],w:252,h:15,th:'fut',st:'fut',eye:3},
   ];
-  const TUN=[[59,30,4,14],[59,64,4,10],[80,85,8,7],[126,85,8,7],[105,64,4,10],[151,94,4,10],[172,115,8,7],[218,115,8,7],[172,85,54,7],[245,94,4,10],[268,85,8,7],[197,124,4,10],[169,151,4,6],[291,64,4,10],[268,51,4,7],[218,51,8,7]];
+  // Tüneller: dikeyler oda kenarında (ortadaki adı kapatmasın), yataylar oda tabanı hizasında.
+  const TUN=[[59,30,4,10],[31,57,4,10],[74,73,8,7],[126,73,8,7],[174,84,4,10],[178,100,8,7],[230,100,8,7],[278,111,4,10],
+    [230,127,8,7],[178,127,8,7],[126,127,8,7],[74,127,8,7],[31,138,4,10],[174,165,4,10]];
+  const TUN_DEPO=[113,57,4,10];
   let ROOMS=[], showDepo=false, running=false, selI=0; const bgs={};
 function buildBg(){ const bg=document.createElement('canvas'); bg.width=W; bg.height=H; const b=bg.getContext('2d'), R=rng(77), q=(x,y,w,h,c)=>{ b.fillStyle=c; b.fillRect(x,y,w,h); };
   ['#0b0916','#0f0c1d','#141126','#1a1530','#211a3a','#2a2045'].forEach((c,i)=>q(0,i*6,W,6,c));
@@ -2185,7 +2220,7 @@ function buildBg(){ const bg=document.createElement('canvas'); bg.width=W; bg.he
   for(let y=GY;y<H;y++) for(let x=0;x<W;x++){ const d=(y-GY)/(H-GY), r=R();
     const pal=d<.2?['#4a3524','#3f2c1e','#57402b'] : d<.45?['#3a2a1e','#33251b','#45321f'] : d<.72?['#2b1f18','#251b15','#33251b'] : ['#1f1714','#1a1311','#261b16'];
     let c=pal[r<.45?0:r<.85?1:2]; if(R()<.012) c=d<.5?'#6b6660':'#3d3a3c'; q(x,y,1,1,c); }
-  for(let i=0;i<5;i++){ const y0=GY+18+i*26; for(let x=0;x<W;x++){ if(R()<.7) q(x,y0+Math.round(Math.sin(x/17+i)*2),1,1,'rgba(0,0,0,.22)'); } }
+  for(let i=0;i<5;i++){ const y0=KAT[i]+22; for(let x=0;x<W;x++){ if(R()<.7) q(x,y0+Math.round(Math.sin(x/17+i)*2),1,1,'rgba(0,0,0,.22)'); } }
   // kurgan tepesi
   for(let x=14;x<=106;x++){ const k=(x-60)/46, h=Math.round(19*Math.sqrt(Math.max(0,1-k*k)));
     for(let j=0;j<h;j++){ const r=R(); q(x,GY-1-j,1,1, j===h-1?'#6f9a4a' : j>h-4?(r<.5?'#4f7a37':'#3d632a') : (r<.5?'#33512a':'#2a4424')); } }
@@ -2202,7 +2237,7 @@ function buildBg(){ const bg=document.createElement('canvas'); bg.width=W; bg.he
   q(262,GY-17,4,17,'#6c6a72'); q(278,GY-17,4,17,'#6c6a72'); q(262,GY-17,1,17,'#8e8c94'); q(278,GY-17,1,17,'#8e8c94');
   q(259,GY-21,26,5,'#7c7a82'); q(259,GY-21,26,1,'#a6a4aa'); q(259,GY-17,26,1,'#3a3840'); q(266,GY-15,12,15,'#0c0a14');
   // tüneller ve oda yuvaları
-  TUN.filter((u,i)=>showDepo||i!==4).forEach(([x,y,w,h])=>{ q(x-1,y-1,w+2,h+2,'#4a3828'); q(x,y,w,h,'#0e0a0c'); if(h>w){ for(let j=y+1;j<y+h;j+=3) q(x+1,j,w-2,1,'#5e4129'); } });
+  (showDepo?TUN.concat([TUN_DEPO]):TUN).forEach(([x,y,w,h])=>{ q(x-1,y-1,w+2,h+2,'#4a3828'); q(x,y,w,h,'#0e0a0c'); if(h>w){ for(let j=y+1;j<y+h;j+=3) q(x+1,j,w-2,1,'#5e4129'); } });
   ROOMS.filter(r=>!r.hide).forEach(r=>{ q(r.x-2,r.y-2,r.w+4,r.h+4,'#120d10'); q(r.x-1,r.y-1,r.w+2,r.h+2, r.st==='fut'?'#2a2028':'#5a4a3c'); });
 return bg; }
 function torch(x,y,t,i,blue){ const f=Math.floor(t*8+i*3)%3; ctx.fillStyle='#4a3020'; ctx.fillRect(x,y+2,1,3);
@@ -2277,12 +2312,13 @@ function alpMini(x,y,t){ const b=Math.sin(t*2.6)>.2?1:0, q=(X,Y,w,h,c)=>{ ctx.fi
       return Object.assign({id, real:r, ad:g.kisa||r.ad, st:passed(r)?'ok':u?'open':'lock', hide:!!r.secret&&!u, here:r===rec}, g); }).concat(FUT);
     showDepo=!ROOMS.find(r=>r.id==='depo').hide;
     selI=Math.max(0,ROOMS.findIndex(r=>r.real===selRoom));
-    ROOMS.forEach((r,i)=>{ const dark=r.st==='lock'||r.st==='fut', e=lab(r.id,r.x+r.w/2,r.y+r.h+2.5,(dark?'lock':'')+(i===selI?' sel':''));
+    ROOMS.forEach((r,i)=>{ const dark=r.st==='lock'||r.st==='fut', e=lab(r.id,r.x+r.w/2,r.y+r.h+1.5,(dark?'lock':'')+(i===selI?' sel':''));
       e.style.display=r.hide?'none':''; e.textContent=(r.st==='ok'?'✓ ':dark?'🔒 ':'')+r.ad; });
     const st=seferStreak(), ex=store.exams;
     lab('_sefer',196,GY-22,'sky').innerHTML='🔥 Günlük Sefer <small>· '+st.n+' gün'+(st.doneToday?' ✓':'')+'</small>';
     lab('_sinav',272,GY-31,'sky').innerHTML='Sınav Kapısı'+(ex.length?' <small>· son '+ex[ex.length-1].net+' net</small>':'');
     lab('_kurgan',60,3,'sky').textContent='Kurgan';
+    KAT.forEach((y,k)=>{ lab('_kat'+k,2,y+4,'kat').textContent='Kat '+k; });
   }
   cv.addEventListener('click',e=>{
     const b=cv.getBoundingClientRect(), x=(e.clientX-b.left)/b.width*W, y=(e.clientY-b.top)/b.height*H;
@@ -2304,12 +2340,81 @@ function alpMini(x,y,t){ const b=Math.sin(t*2.6)>.2?1:0, q=(X,Y,w,h,c)=>{ ctx.fi
   }
   $('#btn-defter').onclick=e=>{ const d=$('#defter'), on=d.style.display==='none'; d.style.display=on?'':'none'; e.target.textContent=on?'Defter ▴':'Defter ▾'; e.target.blur();
     if(on){ renderNetChart(); d.scrollIntoView({behavior:'smooth',block:'start'}); } };
-  return { refresh, move, run(on){ if(on && !running){ running=true; requestAnimationFrame(frame); } else if(!on) running=false; } };
+  return { refresh, move, kat(id){ const g=GEO[id]; return g ? KAT.indexOf(g.y) : -1; }, run(on){ if(on && !running){ running=true; requestAnimationFrame(frame); } else if(!on) running=false; } };
+})();
+
+/* ================= Zindan geçişi (giriş/çıkış) =================
+   Oynanışı değiştirmez: yalnız zindan sınırında ekranlar arasına ~2,5 sn'lik bir sahne koyar (bkz. zindanBasi/zindanSonu).
+   Giriş: odanın arka planı karanlıktan açılır, Alp soldan yürüyüp yerini alır; kat ve oda adı daktiloyla yazılır.
+   Çıkış: Alp sağa yürüyüp çıkar, ışık arkasından söner; "aşıldı", varsa kılıç parçası ve sıradaki oda yazılır.
+   İlk 0,4 sn'den sonra herhangi bir tuş ya da tıklama geçer (basılan tuş oyuna sızmaz); başlıktaki "Geçiş" düğmesi kapatır. */
+const GECIS=(()=>{
+  const el=$('#gecis'), cv=el.querySelector('canvas'), ctx=cv.getContext('2d'), W=240, H=112;
+  ctx.imageSmoothingEnabled=false;
+  const dark=document.createElement('canvas'); dark.width=W; dark.height=H; const dx=dark.getContext('2d');
+  let aktif=null;
+  function yaz(e,metin,t,t0,hiz){ const n=Math.max(0,Math.min(metin.length,Math.floor((t-t0)/hiz)));
+    e.innerHTML=''; e.appendChild(document.createTextNode(metin.slice(0,n)));
+    if(n>0 && n<metin.length){ const i=document.createElement('i'); i.textContent='▌'; e.appendChild(i); } }
+  function kare(now){
+    if(!aktif) return;
+    const a=aktif, t=(now-a.t0)/1000, S=a.S, D=a.sure;
+    if(t>=D){ bitir(); return; }
+    ctx.drawImage(S.bg,0,0);
+    // Alp: giriş soldan yerine yürür, çıkış yerinden sağa yürür; yürürken bir piksel sekme
+    let x, yuru;
+    if(a.tur==='giris'){ const k=Math.min(1,Math.max(0,(t-.25)/1.3)), e=1-(1-k)*(1-k); x=Math.round(-50+(S.alpX+50)*e); yuru=k<1; }
+    else { const k=Math.min(1,Math.max(0,(t-.5)/1.5)), e=k*k; x=Math.round(S.alpX+(W+10-S.alpX)*e); yuru=k>0&&k<1; }
+    const adim=yuru?Math.floor(t*7)%2:(Math.sin(t*2.6)>.2?1:0);
+    ctx.drawImage(adim?S.alp.idle2:S.alp.idle, x, S.floor-38+(yuru&&adim?-1:0));
+    // ışık: girişte açılır, çıkışta Alp'in arkasından söner
+    let r, ko;
+    if(a.tur==='giris'){ r=20+Math.min(1,t/1.2)*150; ko=Math.max(.15,.92-t*.65); }
+    else { r=Math.max(10,170-Math.max(0,t-1.1)/1.2*150); ko=Math.min(.95,.2+Math.max(0,t-1)*.6); }
+    dx.globalCompositeOperation='source-over'; dx.clearRect(0,0,W,H); dx.fillStyle='rgba(5,3,8,'+ko.toFixed(2)+')'; dx.fillRect(0,0,W,H);
+    dx.globalCompositeOperation='destination-out';
+    const cx=x+24, cy=S.floor-20, g=dx.createRadialGradient(cx,cy,0,cx,cy,Math.max(1,r));
+    g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(.6,'rgba(0,0,0,.85)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    dx.fillStyle=g; dx.fillRect(0,0,W,H);
+    ctx.drawImage(dark,0,0);
+    // toz: piksel piksel aşağı süzülür
+    ctx.fillStyle='rgba('+S.tint+',.55)';
+    for(let i=0;i<14;i++){ const px=(i*37+Math.sin(t*.8+i)*6+W)%W, py=((i*23)+t*(6+i%3*3))%S.floor; ctx.fillRect(Math.round(px),Math.round(py),1,1); }
+    yaz(a.gk,a.ust,t,.1,.025); yaz(a.gb,a.baslik,t,.3,.035); yaz(a.ga,a.alt,t,.3+a.baslik.length*.035+.15,.018);   // hız: harf başına saniye
+    requestAnimationFrame(kare);
+  }
+  function bitir(){
+    if(!aktif) return; const a=aktif; aktif=null;
+    el.classList.remove('gorun'); setTimeout(()=>{ if(!aktif) el.classList.remove('on'); },350);
+    a.sonra();
+  }
+  function oyna(tur, room, sonra, next, parca){
+    if(!store.prefs.gecis || !room || !room.scene){ sonra(); return; }
+    const k=MAP.kat(room.id), katYazi=k>=0?'Kat '+k:'';
+    let ust, baslik, alt;
+    if(tur==='giris'){ ust=(katYazi?'▼ '+katYazi+' · ':'')+'iniliyor'; baslik=room.ad; alt=room.alt; }
+    else { ust=(katYazi?katYazi+' · ':'')+'geçildi ✓'; baslik=room.ad+' aşıldı';
+      const nk=next?MAP.kat(next.id):-1;
+      alt=next ? 'Sıradaki: '+next.ad+(nk>k?' · ▼ Kat '+nk:'') : 'Haritaya dönülüyor';
+      if(parca){ const pc=PIECES[parca-1], n=PIECES.filter((_,i)=>store.items[pieceKey(i+1)]).length; alt="Kara Alp'in kılıcından: "+pc.ad+' ('+n+'/5) · '+alt; } }
+    const kc=el.querySelector('.gs'); kc.innerHTML=''; if(tur==='cikis' && parca) kc.appendChild(swordCanvas(parca));
+    aktif={tur, S:PX.sahne(room.scene), sonra, t0:performance.now(), sure:tur==='giris'?2.4:(parca?2.8:2.5), ust, baslik, alt,
+      gk:el.querySelector('.gk'), gb:el.querySelector('.gb'), ga:el.querySelector('.ga')};
+    el.classList.add('on'); void el.offsetWidth; el.classList.add('gorun');
+    requestAnimationFrame(kare);
+  }
+  // Basılan tuş geçişi bitirir ve oyuna/ekrana sızmaz; basılı tutulan tuşun tekrarı geçirmez.
+  const erken=()=>performance.now()-aktif.t0<400;   // oda bitince ya da Enter'la girerken art arda gelen basış sahneyi hemen geçmesin
+  window.addEventListener('keydown', e=>{ if(!aktif) return; e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat && !erken()) bitir(); }, true);
+  el.addEventListener('click', ()=>{ if(aktif && !erken()) bitir(); });
+  return { oyna, get aktif(){ return !!aktif; } };
 })();
 
 /* ================= Ana ekran ================= */
-function chipsHtml(keys){
-  const ad=['yanıyor','kısık','söndü'];
+function chipsHtml(keys, sik){
+  const ad=['yanıyor','kısık','söndü'], sek=['●','◐','○'];
+  if(sik) return keys.map(ch=>{ const k=ks(ch); return `<div class="chip l${k.lvl}" title="${ad[k.lvl]}"><b>${ch===' '?'␣':ch}</b><span aria-label="${ad[k.lvl]}">${sek[k.lvl]}</span></div>`; }).join('')
+    + '<span class="chip-lej">● yanıyor · ◐ kısık · ○ söndü</span>';
   return keys.map(ch=>{ const k=ks(ch); return `<div class="chip l${k.lvl}"><b>${ch===' '?'␣':ch}</b><span>${ad[k.lvl]}</span></div>`; }).join('');
 }
 function recommended(){ return ROOMS.find(r=>unlocked(r) && !passed(r) && !r.secret) || ROOMS.filter(r=>unlocked(r)).pop(); }
@@ -2318,7 +2423,7 @@ function renderHome(){
   const r=selRoom, st=store.rooms[r.id];
   $('#sel-title').textContent=r.ad;
   $('#sel-desc').innerHTML=r.alt+' · <b>'+(r.mode==='kelime'?'kelimeler':r.keys.join(' '))+'</b>. %95 doğrulukla geçilir.';
-  $('#chips').innerHTML=chipsHtml(r.mode==='kelime'?r.keys.concat([' ']):r.keys);
+  { const kk=r.mode==='kelime'?r.keys.concat([' ']):r.keys, sik=kk.length>12; $('#chips').classList.toggle('sik',sik); $('#chips').innerHTML=chipsHtml(kk,sik); }
   $('#room-info').innerHTML = st ? `${st.plays} kez girildi · en iyi doğruluk <b>%${Math.floor(st.best*100)}</b>${st.passed?' · <span class="pass">geçildi</span>':''}` : 'Henüz girilmedi.';
   $('#rooms').innerHTML=ROOMS.filter(x=>!x.secret || unlocked(x)).map(x=>{
     const u=unlocked(x), p=passed(x);
@@ -2660,6 +2765,7 @@ $('#btn-reset').onclick=()=>{
   store=fresh(); save(); selRoom=null; renderHome(); toast('Sıfırlandı');
 };
 $('#btn-sound').onclick=e=>{ store.prefs.sound=!store.prefs.sound; save(); soundLabel(); e.target.blur(); };
+$('#btn-gecis').onclick=e=>{ store.prefs.gecis=!store.prefs.gecis; save(); soundLabel(); e.target.blur(); };
 $('#btn-start').onclick=e=>{ e.target.blur(); toBless(selRoom); };
 $('#btn-sefer').onclick=e=>{ e.target.blur(); toBless(buildSefer()); };
 $('#btn-back').onclick=()=>goHome();
